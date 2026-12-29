@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import { getSecret } from "@passwd/passwd-lib";
+import { getSecret, pipeMasked } from "@passwd/passwd-lib";
 import { parseInjection, parseFileInjection } from "../util/parse-injection.js";
 import { maskCandidates, resolveFieldValue, resolveFileBytes } from "../util/resolve-field.js";
 
@@ -79,16 +79,8 @@ export async function execCommand(
     stdio: ["inherit", "pipe", "pipe"],
   });
 
-  const mask = (chunk: Buffer): Buffer => {
-    let str = chunk.toString();
-    for (const v of secretValues) {
-      str = str.replaceAll(v, "<concealed by passwd>");
-    }
-    return Buffer.from(str);
-  };
-
-  child.stdout?.on("data", (chunk: Buffer) => process.stdout.write(mask(chunk)));
-  child.stderr?.on("data", (chunk: Buffer) => process.stderr.write(mask(chunk)));
+  pipeMasked(child.stdout, process.stdout, secretValues);
+  pipeMasked(child.stderr, process.stderr, secretValues);
 
   // Forward termination to the child so the temp dir is removed on "close";
   // "exit" is the last-resort cleanup if the parent dies first.
