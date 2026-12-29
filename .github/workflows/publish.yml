@@ -11,6 +11,11 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    # The push to main and the release tag start two runs for the same version.
+    # Run the publish jobs one at a time, so the second run sees the versions on npm.
+    concurrency:
+      group: npm-publish
+      cancel-in-progress: false
     permissions:
       contents: read
       id-token: write
