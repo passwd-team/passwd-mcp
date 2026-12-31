@@ -1,5 +1,5 @@
 import { isIP } from "node:net";
-import { maskSecrets } from "@passwd/passwd-lib";
+import { maskSecrets, type UrlEntry } from "@passwd/passwd-lib";
 import { extractMcpConfig } from "./mcp-config.js";
 
 // --- Approved destinations ---
@@ -64,7 +64,7 @@ function approvedDestinations(secret: Record<string, unknown>): Destination[] {
   if (Array.isArray(secret.urls)) {
     for (const entry of secret.urls) {
       if (!entry || typeof entry !== "object") continue;
-      const { url, matchType } = entry as { url?: unknown; matchType?: unknown };
+      const { url, matchType } = entry as Partial<UrlEntry>;
       const parsed = parseHttpUrl(url);
       if (parsed) destinations.push({ url: parsed, matchType: String(matchType) });
     }

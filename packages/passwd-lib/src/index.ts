@@ -3,6 +3,7 @@ export type {
   UserProfile,
   SecretType,
   SecretBase,
+  UrlEntry,
   AccessPermission,
   GroupRef,
   UserRef,

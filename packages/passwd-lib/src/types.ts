@@ -54,6 +54,12 @@ export interface ContactInfo {
   isWorkspaceAdmin: boolean;
 }
 
+/** One URL of a Password secret. "domain" also covers the subdomains and all paths. */
+export interface UrlEntry {
+  url: string;
+  matchType: "exact" | "domain";
+}
+
 export interface SecretBase {
   id?: string;
   type: SecretType;
@@ -79,6 +85,8 @@ export interface SecretBase {
 export interface PasswordSecret extends SecretBase {
   type: "password";
   password?: string;
+  /** The URL list. The first entry is the primary URL, and `web` mirrors it. */
+  urls?: UrlEntry[];
 }
 
 export interface PaymentCardSecret extends SecretBase {
@@ -129,6 +137,7 @@ export interface SecretListItem {
   type: SecretType;
   username?: string;
   web?: string;
+  urls?: UrlEntry[];
   tags?: string[];
   hasTOTP?: boolean;
   securityLevel?: string;
