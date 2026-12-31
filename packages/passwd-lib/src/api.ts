@@ -84,14 +84,15 @@ export function filterAndPaginate(
     filtered = filtered.filter((s) => s.type === params.secretType);
   }
 
-  // Filter by query (case-insensitive match on name, username, or web)
+  // Filter by query (case-insensitive match on name, username, web, or a URL of the URL list)
   if (params.query) {
     const q = params.query.toLowerCase();
     filtered = filtered.filter(
       (s) =>
         s.name?.toLowerCase().includes(q) ||
         s.username?.toLowerCase().includes(q) ||
-        s.web?.toLowerCase().includes(q)
+        s.web?.toLowerCase().includes(q) ||
+        (Array.isArray(s.urls) && s.urls.some((entry) => entry?.url?.toLowerCase().includes(q)))
     );
   }
 
