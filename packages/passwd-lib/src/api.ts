@@ -90,9 +90,11 @@ export function filterAndPaginate(
     filtered = filtered.filter(
       (s) =>
         s.name?.toLowerCase().includes(q) ||
-        s.username?.toLowerCase().includes(q) ||
-        s.web?.toLowerCase().includes(q) ||
-        (Array.isArray(s.urls) && s.urls.some((entry) => entry?.url?.toLowerCase().includes(q)))
+        // A match on a hidden field tells the caller what the field holds.
+        (canReadSecret(s) &&
+          (s.username?.toLowerCase().includes(q) ||
+            s.web?.toLowerCase().includes(q) ||
+            (Array.isArray(s.urls) && s.urls.some((entry) => entry?.url?.toLowerCase().includes(q)))))
     );
   }
 
@@ -208,12 +210,49 @@ export async function listContacts(): Promise<ContactInfo[]> {
   return data.data;
 }
 
+// --- Effective permission ---
+
+const CONTENT_PERMISSIONS = ["read", "write"];
+
+/** The fields that stay visible when the user has no read access to the secret. */
+const NO_READ_ACCESS_FIELDS = ["id", "name", "type", "userPermissions"];
+
+/**
+ * Tell if the effective permission of the user gives read access to the secret content.
+ * The API returns the full secret also for `autofillOnly`, `passkeyOnly` and `limited`.
+ * A secret with no `userPermissions` field counts as readable.
+ */
+export function canReadSecret(secret: object): boolean {
+  const permissions = (secret as { userPermissions?: unknown }).userPermissions;
+  if (!Array.isArray(permissions)) return true;
+  return permissions.some((permission) => CONTENT_PERMISSIONS.includes(permission));
+}
+
+/** Throw when the user has no read access to the secret content. */
+export function assertSecretReadable(secret: object, secretId: string): void {
+  if (canReadSecret(secret)) return;
+  const permissions = (secret as { userPermissions: unknown[] }).userPermissions.join(", ") || "none";
+  throw new Error(
+    `No read access to secret '${secretId}' (permission: ${permissions}). An agent cannot read or use this secret.`,
+  );
+}
+
 // --- Redaction ---
 
 const SENSITIVE_FIELDS = ["password", "cardNumber", "cvvCode", "credentials", "privateKey", "secureNote", "TOTP"];
 const REDACTED = "••••••••";
 
 function redactFields(source: object): Record<string, unknown> {
+  if (!canReadSecret(source)) {
+    // Keep only the fields that identify the secret. The note, the username,
+    // the URLs, the author and the sharing data are content, and they stay out.
+    const visible: Record<string, unknown> = {};
+    for (const field of NO_READ_ACCESS_FIELDS) {
+      const value = (source as Record<string, unknown>)[field];
+      if (value !== undefined) visible[field] = value;
+    }
+    return visible;
+  }
   const redacted = { ...source } as Record<string, unknown>;
   for (const field of SENSITIVE_FIELDS) {
     if (field in redacted && redacted[field] != null) {

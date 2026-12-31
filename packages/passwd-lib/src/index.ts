@@ -60,6 +60,8 @@ export {
   listGroups,
   listContacts,
   getCurrentUser,
+  canReadSecret,
+  assertSecretReadable,
   redactSecret,
   redactSecretListItem,
   decodeSecretFile,

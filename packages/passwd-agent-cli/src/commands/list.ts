@@ -21,7 +21,9 @@ export async function listCommand(opts: {
     console.log(formatJson({ ...result, secrets: result.secrets.map(redactSecretListItem) }));
   } else {
     console.log(`Total: ${result.totalCount}`);
-    for (const s of result.secrets) {
+    // The row shows the username and the URL: redact first, so a secret with
+    // no read access shows only its ID, type and name.
+    for (const s of result.secrets.map(redactSecretListItem)) {
       console.log(formatSecretRow(s));
     }
   }

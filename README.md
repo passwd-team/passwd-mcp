@@ -249,6 +249,8 @@ npx @passwd/passwd-agent-cli@1.6.1 exec --inject DB_PASS=SECRET_ID:password -- p
 
 Credentials are injected as environment variables into the child process. Stdout and stderr are always masked: if the subprocess prints a secret value verbatim, it's replaced with `<concealed by passwd>`, even when the value is split across several writes. Masking is best-effort, not a sandbox. It only catches the exact value, so a command that transforms it (for example `echo "$DB_PASS" | base64`) prints something the masker cannot recognize. Only inject credentials into commands you trust.
 
+A secret that is shared with you with no read access (`autofillOnly` or `passkeyOnly`) shows only its ID, name, and type to the agent. The agent cannot read its note, get its TOTP code, or inject it. This applies to the agent CLI, the MCP server, and the desktop extension.
+
 File attachments are redacted in `list` and `get` like any other credential (the file name stays visible). To use one, `exec --inject-file VAR=SECRET_ID` writes it to a private temp file and sets VAR to the path; for text attachments the file content is masked in the output too, whole and line by line.
 
 ### Full CLI

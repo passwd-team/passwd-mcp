@@ -14,6 +14,8 @@ import {
   getSecret,
   getTotpCode,
   getCurrentUser,
+  assertSecretReadable,
+  canReadSecret,
   redactSecret,
   redactSecretListItem,
   maskSecrets,
@@ -177,7 +179,10 @@ server.tool(
       const secret = await getSecret(id);
       const redacted = redactSecret(secret);
       const { favicon, ...rest } = redacted as unknown as Record<string, unknown>;
-      const mcpConfig = extractMcpConfig((secret as unknown as Record<string, unknown>).note);
+      // The MCP config comes from the note, so it needs read access like the note.
+      const mcpConfig = canReadSecret(secret)
+        ? extractMcpConfig((secret as unknown as Record<string, unknown>).note)
+        : null;
       // When MCP config is extracted, replace note with structured config
       // so the AI never sees raw note text that could contain prompt injection
       const result = mcpConfig ? { ...rest, note: undefined, mcpConfig } : rest;
@@ -219,6 +224,8 @@ server.tool(
           isError: true,
         };
       }
+      // The TOTP endpoint does not check for read access. Check it here.
+      assertSecretReadable(await getSecret(id), id);
       const totp = await getTotpCode(id);
       totpLastCall.set(id, now);
       return {
@@ -295,6 +302,7 @@ server.tool(
       // Fetch all secrets in parallel
       const tasks = specs.map(async ({ varName, secretId, field }) => {
         const secret = await getSecret(secretId);
+        assertSecretReadable(secret, secretId);
         const value = (secret as unknown as Record<string, unknown>)[field];
         if (value === undefined) {
           throw new Error(`Field '${field}' not found in secret '${secretId}'`);
@@ -455,6 +463,7 @@ server.tool(
     try {
       // Fetch full (unredacted) secret
       const secret = await getSecret(secretId) as unknown as Record<string, unknown>;
+      assertSecretReadable(secret, secretId);
 
       // The agent chooses `url`. Credentials go only to a destination that the secret approves.
       if (!isDestinationAllowed(url, secret)) {
