@@ -23,6 +23,7 @@ import {
   getSecret,
   getTotpCode,
   getCurrentUser,
+  assertSecretReadable,
   redactSecret,
   redactSecretListItem,
 } from "@passwd/passwd-lib";
@@ -173,6 +174,8 @@ server.tool(
           isError: true,
         };
       }
+      // The TOTP endpoint does not check for read access. Check it here.
+      assertSecretReadable(await getSecret(id), id);
       const totp = await getTotpCode(id);
       totpLastCall.set(id, now);
       return {

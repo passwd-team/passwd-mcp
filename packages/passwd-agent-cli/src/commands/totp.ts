@@ -1,10 +1,12 @@
-import { getTotpCode } from "@passwd/passwd-lib";
+import { assertSecretReadable, getSecret, getTotpCode } from "@passwd/passwd-lib";
 import { formatJson } from "../util/format.js";
 
 export async function totpCommand(
   id: string,
   opts: { json?: boolean },
 ): Promise<void> {
+  // The TOTP endpoint does not check for read access. Check it here.
+  assertSecretReadable(await getSecret(id), id);
   const codes = await getTotpCode(id);
   if (opts.json) {
     console.log(formatJson(codes));

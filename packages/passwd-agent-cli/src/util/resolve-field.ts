@@ -1,4 +1,4 @@
-import { decodeSecretFile } from "@passwd/passwd-lib";
+import { assertSecretReadable, decodeSecretFile } from "@passwd/passwd-lib";
 import type { Secret, SecretFile } from "@passwd/passwd-lib";
 
 /**
@@ -9,6 +9,7 @@ import type { Secret, SecretFile } from "@passwd/passwd-lib";
 export const FILE_FIELD = "file";
 
 function attachmentOf(secret: Secret, secretId: string): SecretFile {
+  assertSecretReadable(secret, secretId);
   const file = (secret as { file?: SecretFile | null }).file;
   if (!file || typeof file.data !== "string") {
     throw new Error(`Secret '${secretId}' has no file attachment`);
@@ -28,6 +29,7 @@ export function resolveFileBytes(secret: Secret, secretId: string): Buffer {
  * being stringified to "[object Object]".
  */
 export function resolveFieldValue(secret: Secret, secretId: string, field: string): string {
+  assertSecretReadable(secret, secretId);
   if (field === FILE_FIELD) {
     const bytes = resolveFileBytes(secret, secretId);
     if (bytes.includes(0)) {

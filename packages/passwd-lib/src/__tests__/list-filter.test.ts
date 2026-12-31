@@ -62,6 +62,24 @@ describe("filterAndPaginate", () => {
     assert.equal(filterAndPaginate(malformed, { query: "example" }).totalCount, 0);
   });
 
+  it("does not match hidden fields of a secret with no read access", () => {
+    const withShared: SecretListItem[] = [
+      ...secrets,
+      {
+        id: "8",
+        name: "Shared login",
+        type: "password",
+        username: "owner@hidden.example",
+        web: "https://hidden.example",
+        urls: [{ url: "https://hidden.example/login", matchType: "exact" }],
+        userPermissions: ["autofillOnly"],
+      },
+    ];
+    assert.equal(filterAndPaginate(withShared, { query: "hidden.example" }).totalCount, 0);
+    assert.equal(filterAndPaginate(withShared, { query: "owner@" }).totalCount, 0);
+    assert.equal(filterAndPaginate(withShared, { query: "shared login" }).totalCount, 1);
+  });
+
   it("filters by secretType", () => {
     const result = filterAndPaginate(secrets, { secretType: "apiCredentials" });
     assert.equal(result.totalCount, 2);

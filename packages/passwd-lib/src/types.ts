@@ -22,7 +22,7 @@ export type SecretType =
   | "sshKey"
   | "secureNote";
 
-export type AccessPermission = "read" | "write" | "autofillOnly" | "passkeyOnly";
+export type AccessPermission = "read" | "write" | "autofillOnly" | "passkeyOnly" | "limited";
 
 export interface GroupRef {
   id: string;
@@ -80,6 +80,8 @@ export interface SecretBase {
   securityLeaks?: string;
   ignoreSecurityReport?: boolean;
   duplicities?: number;
+  /** The effective permissions of the current user on this secret. */
+  userPermissions?: AccessPermission[];
 }
 
 export interface PasswordSecret extends SecretBase {
