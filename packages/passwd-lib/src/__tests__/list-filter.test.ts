@@ -36,6 +36,32 @@ describe("filterAndPaginate", () => {
     assert.equal(result.secrets[0].id, "3");
   });
 
+  it("filters by query matching a URL of the URL list that is not the primary URL", () => {
+    const withUrlList: SecretListItem[] = [
+      ...secrets,
+      {
+        id: "6",
+        name: "Shop",
+        type: "password",
+        web: "https://shop.example.com",
+        urls: [
+          { url: "https://shop.example.com", matchType: "exact" },
+          { url: "https://MCP.example.org/mcp", matchType: "domain" },
+        ],
+      },
+    ];
+    const result = filterAndPaginate(withUrlList, { query: "mcp.example.org" });
+    assert.equal(result.totalCount, 1);
+    assert.equal(result.secrets[0].id, "6");
+  });
+
+  it("ignores a URL list that is malformed", () => {
+    const malformed = [
+      { id: "7", name: "Broken", type: "password", urls: [null, {}, "text"] },
+    ] as unknown as SecretListItem[];
+    assert.equal(filterAndPaginate(malformed, { query: "example" }).totalCount, 0);
+  });
+
   it("filters by secretType", () => {
     const result = filterAndPaginate(secrets, { secretType: "apiCredentials" });
     assert.equal(result.totalCount, 2);
