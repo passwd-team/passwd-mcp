@@ -39,7 +39,7 @@ Claude extension (`.mcpb`). Works in both Chat and Cowork tabs of the Claude mac
 
 **4. Authenticate** — ask Claude to log in. A browser window opens for Google OAuth.
 
-**Connecting to services** — For services with an MCP server, paste the MCP configuration into the secret's **note** field. The agent detects it and connects automatically.
+**Connecting to services** — For services with an MCP server, paste the MCP configuration into the secret's **note** field. The agent detects it and connects automatically. The agent can send the credentials of a secret only to the URL in this configuration or to a URL in the URL list of the secret.
 
 Example — two messages work best:
 1. *"Find my Rohlik credentials in passwd and read the details"*
@@ -322,7 +322,7 @@ The Claude desktop extension (`passwd.mcpb`) includes all 5 tools above plus:
 | Tool | Description |
 |---|---|
 | `run_with_credentials` | Run a command with secrets injected as env vars (stdout/stderr masked) |
-| `connect_mcp_service` | Connect to a remote MCP service using credentials from a secret (MCP config extracted from note field JSON) |
+| `connect_mcp_service` | Connect to a remote MCP service using credentials from a secret (MCP config extracted from note field JSON). The destination must be the URL of the MCP config or match the URL list of the secret |
 | `call_remote_tool` | Call a tool on a connected remote MCP service (credentials injected as HTTP headers, response masked) |
 
 ## Agent CLI commands reference
